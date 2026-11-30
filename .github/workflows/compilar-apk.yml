@@ -1,4 +1,4 @@
-name: Compilar APK sin Unity
+name: Compilar Tycoon 3D Android
 on:
   workflow_dispatch:
   push:
@@ -20,20 +20,20 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Descomprimir proyecto Android
-        run: unzip -o tycoon-android.zip -d android-game
+        run: unzip -o tycoon-3d-android.zip -d android-game
       - name: Compilar APK Android
         working-directory: android-game
         run: gradle --no-daemon assembleDebug
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: MiniMarketTycoon-APK
+          name: Tycoon3D-APK
           path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publicar APK para descargar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-game/app/build/outputs/apk/debug/app-debug.apk MiniMarketTycoon.apk
-          gh release view android-v1 >/dev/null 2>&1 || gh release create android-v1 --title 'Mini Market Tycoon Android' --notes 'Primera versión del tycoon sin Unity.'
-          gh release upload android-v1 MiniMarketTycoon.apk --clobber
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D.apk
+          gh release view tycoon-3d-v1 >/dev/null 2>&1 || gh release create tycoon-3d-v1 --title 'Tycoon 3D Android' --notes 'Prototipo 3D inspirado en juegos tycoon, sin Unity.'
+          gh release upload tycoon-3d-v1 Tycoon3D.apk --clobber
