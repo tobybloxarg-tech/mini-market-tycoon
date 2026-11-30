@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths: ['tycoon-controles-corregidos.zip']
 permissions:
   contents: write
 jobs:
@@ -10,30 +11,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Preparar Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Preparar Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
       - name: Descomprimir proyecto Android
-        run: unzip -o tycoon-3d-android.zip -d android-game
+        run: unzip -o tycoon-controles-corregidos.zip -d android-game
       - name: Compilar APK Android
         working-directory: android-game
         run: gradle --no-daemon assembleDebug
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Tycoon3D-APK
+          name: Tycoon3D-Controles
           path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publicar APK para descargar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D.apk
-          gh release view tycoon-3d-v1 >/dev/null 2>&1 || gh release create tycoon-3d-v1 --title 'Tycoon 3D Android' --notes 'Prototipo 3D inspirado en juegos tycoon, sin Unity.'
-          gh release upload tycoon-3d-v1 Tycoon3D.apk --clobber
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-controles.apk
+          gh release view tycoon-3d-controles >/dev/null 2>&1 || gh release create tycoon-3d-controles --title 'Tycoon 3D - controles corregidos' --notes 'Ajuste de dirección de controles de movimiento y cámara.'
+          gh release upload tycoon-3d-controles Tycoon3D-controles.apk --clobber
