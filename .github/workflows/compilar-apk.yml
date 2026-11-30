@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Descomprimir proyecto Unity
         run: unzip -o proyecto-unity.zip -d .
       - name: Compilar APK en Unity
@@ -21,6 +23,7 @@ jobs:
           targetPlatform: Android
           buildName: MiniMarketTycoon
           buildMethod: BuildSettingsForCI.BuildAndroid
+          versioning: None
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
