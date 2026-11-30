@@ -1,0 +1,30 @@
+name: Compilar APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir proyecto Unity
+        run: unzip -o proyecto-unity.zip -d .
+      - name: Compilar APK en Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          buildName: MiniMarketTycoon
+          buildMethod: BuildSettingsForCI.BuildAndroid
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiniMarketTycoon-APK
+          path: build/Android/*.apk
+          if-no-files-found: error
+          retention-days: 14
