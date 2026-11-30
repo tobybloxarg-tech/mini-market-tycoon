@@ -1,33 +1,39 @@
-name: Compilar APK Android
+name: Compilar APK sin Unity
 on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Preparar Java
+        uses: actions/setup-java@v4
         with:
-          fetch-depth: 0
-      - name: Descomprimir proyecto Unity
-        run: unzip -o proyecto-unity.zip -d .
-      - name: Compilar APK en Unity
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          unityVersion: 2022.3.62f1
-          targetPlatform: Android
-          buildName: MiniMarketTycoon
-          buildMethod: BuildSettingsForCI.BuildAndroid
-          versioning: None
-      - name: Guardar APK
+          gradle-version: '8.9'
+      - name: Descomprimir proyecto Android
+        run: unzip -o tycoon-android.zip -d android-game
+      - name: Compilar APK Android
+        working-directory: android-game
+        run: gradle --no-daemon assembleDebug
+      - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: MiniMarketTycoon-APK
-          path: build/Android/*.apk
+          path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+      - name: Publicar APK para descargar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk MiniMarketTycoon.apk
+          gh release view android-v1 >/dev/null 2>&1 || gh release create android-v1 --title 'Mini Market Tycoon Android' --notes 'Primera versión del tycoon sin Unity.'
+          gh release upload android-v1 MiniMarketTycoon.apk --clobber
