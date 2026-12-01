@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tycoon-controles-corregidos.zip']
+    paths: ['tycoon-raids-v2.zip']
 permissions:
   contents: write
 jobs:
@@ -19,20 +19,20 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Descomprimir proyecto Android
-        run: unzip -o tycoon-controles-corregidos.zip -d android-game
+        run: unzip -o tycoon-raids-v2.zip -d android-game
       - name: Compilar APK Android
         working-directory: android-game
         run: gradle --no-daemon assembleDebug
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Tycoon3D-Controles
+          name: Tycoon3D-Imperios
           path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publicar APK para descargar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-controles.apk
-          gh release view tycoon-3d-controles >/dev/null 2>&1 || gh release create tycoon-3d-controles --title 'Tycoon 3D - controles corregidos' --notes 'Ajuste de dirección de controles de movimiento y cámara.'
-          gh release upload tycoon-3d-controles Tycoon3D-controles.apk --clobber
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-imperios.apk
+          gh release view tycoon-3d-imperios >/dev/null 2>&1 || gh release create tycoon-3d-imperios --title 'Tycoon 3D - Imperios y ladrones' --notes 'Prototipo con batallas, mejoras y animaciones.'
+          gh release upload tycoon-3d-imperios Tycoon3D-imperios.apk --clobber
