@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tycoon-dinero-piso.zip']
+    paths: ['tycoon-maquinas-boton-visible.zip']
 permissions:
   contents: write
 jobs:
@@ -19,20 +19,20 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Descomprimir proyecto Android
-        run: unzip -o tycoon-dinero-piso.zip -d android-game
+        run: unzip -o tycoon-maquinas-boton-visible.zip -d android-game
       - name: Compilar APK Android
         working-directory: android-game
         run: gradle --no-daemon assembleDebug
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Tycoon3D-Dinero-Piso
+          name: Tycoon3D-Maquinas-Visibles
           path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publicar APK para descargar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-dinero-piso.apk
-          gh release view tycoon-3d-dinero-piso >/dev/null 2>&1 || gh release create tycoon-3d-dinero-piso --title 'Tycoon 3D - Dinero en el piso' --notes 'Prototipo con dinero para recoger, menú, imperios y construcción.'
-          gh release upload tycoon-3d-dinero-piso Tycoon3D-dinero-piso.apk --clobber
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-maquinas-visibles.apk
+          gh release view tycoon-3d-maquinas-visibles >/dev/null 2>&1 || gh release create tycoon-3d-maquinas-visibles --title 'Tycoon 3D - Máquinas visibles' --notes 'Prototipo con máquinas para comprar, dinero visible e interruptor corregido.'
+          gh release upload tycoon-3d-maquinas-visibles Tycoon3D-maquinas-visibles.apk --clobber
