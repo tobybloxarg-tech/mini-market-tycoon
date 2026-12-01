@@ -1,0 +1,11 @@
+name = "tycoon3d-online-rooms"
+main = "index.js"
+compatibility_date = "2026-11-30"
+
+[[durable_objects.bindings]]
+name = "GAME_ROOMS"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
