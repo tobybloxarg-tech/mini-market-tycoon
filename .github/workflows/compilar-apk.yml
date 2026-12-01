@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tycoon-imperios-edificios.zip']
+    paths: ['tycoon-dinero-piso.zip']
 permissions:
   contents: write
 jobs:
@@ -19,20 +19,20 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Descomprimir proyecto Android
-        run: unzip -o tycoon-imperios-edificios.zip -d android-game
+        run: unzip -o tycoon-dinero-piso.zip -d android-game
       - name: Compilar APK Android
         working-directory: android-game
         run: gradle --no-daemon assembleDebug
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Tycoon3D-Edificios
+          name: Tycoon3D-Dinero-Piso
           path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publicar APK para descargar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-edificios.apk
-          gh release view tycoon-3d-edificios >/dev/null 2>&1 || gh release create tycoon-3d-edificios --title 'Tycoon 3D - Edificios y base' --notes 'Prototipo con menú, imperios y construcción.'
-          gh release upload tycoon-3d-edificios Tycoon3D-edificios.apk --clobber
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-dinero-piso.apk
+          gh release view tycoon-3d-dinero-piso >/dev/null 2>&1 || gh release create tycoon-3d-dinero-piso --title 'Tycoon 3D - Dinero en el piso' --notes 'Prototipo con dinero para recoger, menú, imperios y construcción.'
+          gh release upload tycoon-3d-dinero-piso Tycoon3D-dinero-piso.apk --clobber
