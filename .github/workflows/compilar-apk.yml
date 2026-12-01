@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tycoon-first-person.zip']
+    paths: ['tycoon-menu.zip']
 permissions:
   contents: write
 jobs:
@@ -19,20 +19,20 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Descomprimir proyecto Android
-        run: unzip -o tycoon-first-person.zip -d android-game
+        run: unzip -o tycoon-menu.zip -d android-game
       - name: Compilar APK Android
         working-directory: android-game
         run: gradle --no-daemon assembleDebug
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Tycoon3D-PrimeraPersona
+          name: Tycoon3D-Menu
           path: android-game/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publicar APK para descargar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-primera-persona.apk
-          gh release view tycoon-3d-primera-persona >/dev/null 2>&1 || gh release create tycoon-3d-primera-persona --title 'Tycoon 3D - Primera persona' --notes 'Prototipo con cambio de cámara y mejoras de defensa.'
-          gh release upload tycoon-3d-primera-persona Tycoon3D-primera-persona.apk --clobber
+          cp android-game/app/build/outputs/apk/debug/app-debug.apk Tycoon3D-menu.apk
+          gh release view tycoon-3d-menu >/dev/null 2>&1 || gh release create tycoon-3d-menu --title 'Tycoon 3D - Menú' --notes 'Prototipo con menú inicial y opciones de cámara.'
+          gh release upload tycoon-3d-menu Tycoon3D-menu.apk --clobber
